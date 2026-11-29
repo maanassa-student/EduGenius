@@ -1,6 +1,16 @@
 import streamlit as st
-import ollama
+from google import genai
 
+client = genai.Client(
+    api_key=st.secrets["GEMINI_API_KEY"]
+)
+
+def ask_gemini(prompt):
+    response = client.models.generate_content(
+        model="gemini-3.8-flash",
+        contents=prompt
+    )
+    return response.text
 st.set_page_config(
     page_title="EduGenius",
     page_icon="🎓",
@@ -93,66 +103,23 @@ if menu == "Home":
     st.write(
         "Choose a feature from the sidebar to begin your learning session."
     )
-elif menu ==  "Ask a Question":
+    
+elif menu == "Ask a Question":
     st.subheader("💬 Ask Your AI Learning Assistant")
-
-    question = st.text_input(
-        "Enter your question",
-        placeholder="Example: Explain artificial intelligence in simple English"
-    )
-
-    if st.button("Get Answer"):
-        if question.strip():
-            with st.spinner("AI is thinking..."):
-                try:
-                    import ollama
-
-                    response = ollama.chat(
-                        model="llama3.2",
-                        messages=[
-                            {
-                                "role": "system",
-                                "content": (
-                                    "You are a helpful student learning assistant. "
-                                    "Explain concepts in simple English. "
-                                    "Use examples and short explanations suitable for students."
-                                )
-                            },
-                            {
-                                "role": "user",
-                                "content": question
-                            }
-                        ]
-                    )
-
-                    st.success("AI Answer")
-                    st.write(response["message"]["content"])
-
-                except Exception as e:
-                    st.error(
-                        "Could not connect to the AI model. "
-                        "Please check that Ollama is running and llama3.2 is installed."
-                    )
-                    st.caption(f"Technical details: {e}")
-        else:
-            st.warning("Please enter a question first.")
 
     question = st.text_input("Enter your question")
 
-    if st.button("Get Answer", key="get_answer_button"):
-        q = question.lower()
-
-        if "python" in q:
-            st.success("Python is a programming language used to build websites, software, and AI applications.")
-
-        elif "artificial intelligence" in q or "what is ai" in q:
-            st.success("Artificial Intelligence (AI) enables computers to perform tasks that usually require human intelligence.")
-
-        elif "computer" in q:
-            st.success("A computer is an electronic device that processes data and produces information.")
-
+    if st.button("Get Answer", key="ask_gemini"):
+        if question:
+            with st.spinner("EduGenius is thinking..."):
+                try:
+                    answer = ask_gemini(question)
+                    st.success("Answer")
+                    st.write(answer)
+                except Exception as e:
+                    st.error(f"Error: {e}")
         else:
-            st.warning("I don't have an answer for this question yet. More topics can be added later.")
+            st.warning("Please enter your question.")
 
 elif menu == "Generate Short Notes":
     st.subheader("📝 AI Short-Notes Generator")
