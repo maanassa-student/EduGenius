@@ -4,8 +4,6 @@ from google import genai
 client = genai.Client(
     api_key=st.secrets["GEMINI_API_KEY"]
 )
-
-def ask_gemini(prompt):
     
 import time
 
