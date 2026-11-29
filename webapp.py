@@ -180,7 +180,7 @@ elif menu == "Generate Short Notes":
         else:
             st.warning("Please enter a topic first.")
 
- elif topic == "Artificial Intelligence":
+  elif topic == "Artificial Intelligence":
             st.write("""   
             **Short Notes: Artificial Intelligence**
             - AI enables machines to perform intelligent tasks.
