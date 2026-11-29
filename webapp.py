@@ -140,6 +140,7 @@ elif menu == "Ask a Question":
         else:
             st.warning("Please enter your question.")
 
+
 elif menu == "Generate Short Notes":
     st.subheader("📝 AI Short-Notes Generator")
 
@@ -148,71 +149,37 @@ elif menu == "Generate Short Notes":
         placeholder="Example: Photosynthesis"
     )
 
-    if st.button("Generate Notes"):
+    if st.button("Generate Notes", key="generate_gemini_notes"):
         if topic.strip():
             with st.spinner("AI is preparing your notes..."):
                 try:
-                    import ollama
-
-                    response = ollama.chat(
-                        model="llama3.2",
-                        messages=[
-                            {
-                                "role": "system",
-                                "content": (
-                                    "You are a student learning assistant. "
-                                    "Create clear, accurate, easy-to-understand "
-                                    "short notes for students. Include a definition, "
-                                    "important points, examples, and a short summary. "
-                                    "Use headings and bullet points."
-                                )
-                            },
-                            {
-                                "role": "user",
-                                "content": (
-                                    f"Generate short study notes for the subject {subject} "
-                                    f"on the topic: {topic}"           
-                                )
-                            }
-                        ]
+                    prompt = (
+                        "You are a student learning assistant. "
+                        "Create clear, accurate, easy-to-understand "
+                        "short notes for students. Include a definition, "
+                        "important points, examples, and a short summary. "
+                        "Use headings and bullet points.\n\n"
+                        f"Generate short study notes on: {topic}"
                     )
 
-                    st.markdown("### 📚 Your Study Notes")
-                    notes = response["message"]["content"]
+                    notes = ask_gemini(prompt)
 
                     st.markdown("### 📚 Your Study Notes")
                     st.markdown(notes)
 
                     st.download_button(
-    label="📥 Download Notes",
-    data=notes,
-    file_name=f"{topic.replace(' ', '_')}_notes.txt",
-    mime="text/plain"
-)
+                        label="📥 Download Notes",
+                        data=notes,
+                        file_name=f"{topic.replace(' ', '_')}_notes.txt",
+                        mime="text/plain",
+                        key="download_gemini_notes"
+                    )
 
                 except Exception as e:
-                    st.error(
-                        "Unable to generate notes. "
-                        "Please check that Ollama is running."
-                    )
-                    st.caption(f"Technical details: {e}")
+                    st.error(f"Unable to generate notes: {e}")
         else:
             st.warning("Please enter a topic first.")
-    st.subheader("📝 Generate Short Notes")
 
-    topic = st.selectbox(
-        "Choose a topic",
-        ["Python", "Artificial Intelligence", "Computer"]
-    )
-
-    if st.button("Show Notes"):
-        if topic == "Python":
-            st.write("""
-            **Short Notes: Python**
-            - Python is a high-level programming language.
-            - It has simple and readable syntax.
-            - It is used in AI, web development, and data science.
-            """)
 
         elif topic == "Artificial Intelligence":
             st.write("""   
