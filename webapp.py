@@ -6,9 +6,31 @@ client = genai.Client(
 )
 
 def ask_gemini(prompt):
-    response = client.models.generate_content(
-        model="gemini-3.8-flash",
-        contents=prompt
+    
+import time
+
+def ask_gemini(prompt):
+    models = ["gemini-3.8-flash", "gemini-3.5-flash-lite"]
+
+    for model in models:
+        for attempt in range(2):
+            try:
+                response = client.models.generate_content(
+                    model=model,
+                    contents=prompt
+                )
+                return response.text
+
+            except Exception as e:
+                if "503" in str(e):
+                    time.sleep(5)
+                else:
+                    raise
+
+    raise Exception(
+        "Gemini is temporarily busy. Please try again later."
+    )
+
     )
     return response.text
 st.set_page_config(
