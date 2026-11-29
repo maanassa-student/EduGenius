@@ -31,7 +31,6 @@ def ask_gemini(prompt):
         "Gemini is temporarily busy. Please try again later."
     )
 
-    )
     return response.text
 st.set_page_config(
     page_title="EduGenius",
