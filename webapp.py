@@ -399,15 +399,17 @@ elif menu == "AI Flashcards":
 
             st.info(flashcards[index]["question"])
 
-           show_answer = st.toggle(
-    "Show Answer",
-    key=f"show_answer_{index}"
-)
+            show_answer = st.toggle(
+                "Show Answer",
+                key=f"show_answer_{index}"
+            )
 
-if show_answer:
-    st.success(flashcards[index]["answer"])
+            if show_answer:
+                st.success(flashcards[index]["answer"])
+
             col1, col2 = st.columns(2)
 
+            
             with col1:
                 if st.button("⬅ Previous", key="previous_flashcard"):
                     st.session_state["flashcard_index"] = max(0, index - 1)
