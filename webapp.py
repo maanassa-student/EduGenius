@@ -399,12 +399,13 @@ elif menu == "AI Flashcards":
 
             st.info(flashcards[index]["question"])
 
-            if st.button("Show Answer", key="show_flashcard_answer"):
-                st.session_state["show_flashcard_answer"] = True
+           show_answer = st.toggle(
+    "Show Answer",
+    key=f"show_answer_{index}"
+)
 
-            if st.session_state.get("show_flashcard_answer", False):
-                st.success(flashcards[index]["answer"])
-
+if show_answer:
+    st.success(flashcards[index]["answer"])
             col1, col2 = st.columns(2)
 
             with col1:
