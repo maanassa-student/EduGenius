@@ -342,6 +342,85 @@ elif menu == "Practice Quiz":
 
                 st.rerun()
 
+elif menu == "AI Flashcards":
+
+    st.title("🗂️ AI Flashcards Generator")
+
+    st.write("Enter a topic to generate question-and-answer flashcards.")
+
+    topic = st.text_input(
+        "Enter your topic",
+        placeholder="Example: Photosynthesis",
+        key="flashcard_topic"
+    )
+
+    if st.button("Generate Flashcards", key="generate_flashcards"):
+
+        if topic.strip():
+
+            prompt = f"""
+            Create 8 educational flashcards about {topic}.
+
+            Return only valid JSON in this format:
+            [
+                {{"question": "Question here", "answer": "Answer here"}}
+            ]
+
+            Keep questions clear and answers short.
+            """
+
+            try:
+                with st.spinner("Creating your flashcards..."):
+
+                    response = ask_gemini(prompt)
+                    import json
+
+                    flashcards = json.loads(response)
+
+                st.session_state["flashcards"] = flashcards
+                st.session_state["flashcard_index"] = 0
+
+            except Exception as e:
+                st.error(f"Unable to generate flashcards: {e}")
+
+        else:
+            st.warning("Please enter a topic first.")
+
+    if "flashcards" in st.session_state:
+
+        flashcards = st.session_state["flashcards"]
+        index = st.session_state["flashcard_index"]
+
+        if flashcards:
+
+            st.subheader(
+                f"Flashcard {index + 1} of {len(flashcards)}"
+            )
+
+            st.info(flashcards[index]["question"])
+
+            if st.button("Show Answer", key="show_flashcard_answer"):
+                st.session_state["show_flashcard_answer"] = True
+
+            if st.session_state.get("show_flashcard_answer", False):
+                st.success(flashcards[index]["answer"])
+
+            col1, col2 = st.columns(2)
+
+            with col1:
+                if st.button("⬅ Previous", key="previous_flashcard"):
+                    st.session_state["flashcard_index"] = max(0, index - 1)
+                    st.session_state["show_flashcard_answer"] = False
+                    st.rerun()
+
+            with col2:
+                if st.button("Next ➡", key="next_flashcard"):
+                    st.session_state["flashcard_index"] = min(
+                        len(flashcards) - 1, index + 1
+                    )
+                    st.session_state["show_flashcard_answer"] = False
+                    st.rerun()
+
 elif menu == "Learning Weakness Detector":
 
     st.title("🧠 AI Learning Weakness Detector")
