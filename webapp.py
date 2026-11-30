@@ -180,93 +180,95 @@ elif menu == "Generate Short Notes":
         else:
             st.warning("Please enter a topic first.")
 
-elif menu == "Practice Quiz":
-    import json
 
-    st.subheader("🧠 AI-Generated Practice Quiz")
+elif menu == "Practice Quiz":
     import json
 
     st.subheader("🧠 AI-Generated Practice Quiz")
     st.write("Enter a topic and let AI create your quiz!")
 
-    
     subject = st.selectbox(
-    "📚 Choose a subject",
-    [
-        "Computer Science",
-        "General Science",
-        "Mathematics",
-        "Social Studies",
-        "English",
-        "History"
-    ]
-)
-
-topic = st.text_input(
-    "📝 Enter a topic",
-    placeholder="Example: Photosynthesis"
-)
-
-number = st.selectbox(
-        "Number of questions",
-        [5, 10]
+        "📚 Choose a subject",
+        [
+            "Computer Science",
+            "General Science",
+            "Mathematics",
+            "Social Studies",
+            "English",
+            "History"
+        ],
+        key="quiz_subject"
     )
 
-if st.button("Generate Quiz"):
+    topic = st.text_input(
+        "📝 Enter a topic",
+        placeholder="Example: Photosynthesis",
+        key="quiz_topic_input"
+    )
+
+    number = st.selectbox(
+        "Number of questions",
+        [5, 10],
+        key="quiz_number"
+    )
+
+    if st.button("Generate Quiz", key="generate_ai_quiz"):
         if not topic.strip():
             st.warning("Please enter a topic.")
         else:
             with st.spinner("AI is creating your quiz..."):
                 try:
-                    import ollama
+                    prompt = f"""
+                    Create exactly {number} multiple-choice questions
+                    for students.
 
-                    response = ollama.chat(
-                        model="llama3.2",
-                        format="json",
-                        messages=[
-                            {
-                                "role": "system",
-                                "content": (
-                                    "You are an educational quiz generator. "
-                                    "Create accurate multiple-choice questions. "
-                                    "Return only valid JSON with this structure: "
-                                    '{"questions":[{"question":"Question text",'
-                                    '"options":["A","B","C","D"],'
-                                    '"answer":"A"}]}. '
-                                    "The answer must exactly match one of the "
-                                    "four options. Do not include explanations."
-                                )
-                            },
-                            {
-                                "role": "user",
-                                "content": (
-                                    f"Create {number} multiple-choice questions "
-                                    f"about {topic}. Use four options per question. "
-                                    "Make the questions suitable for students."
-                                )
-                            }
+                    Subject: {subject}
+                    Topic: {topic}
+
+                    Return only valid JSON in this format:
+                    {{
+                        "questions": [
+                            {{
+                                "question": "Question text",
+                                "options": [
+                                    "Option A",
+                                    "Option B",
+                                    "Option C",
+                                    "Option D"
+                                ],
+                                "answer": "Exact correct option"
+                            }}
                         ]
-                    )
+                    }}
 
-                    data = json.loads(
-                        response["message"]["content"]
-                    )
+                    Rules:
+                    - Include exactly four options per question.
+                    - Make only one option correct.
+                    - The answer must exactly match one option.
+                    - Do not include explanations.
+                    """
 
+                    response = ask_gemini(prompt)
+
+                    # Remove possible Markdown formatting
+                    clean_response = response.strip()
+                    if clean_response.startswith("```"):
+                        clean_response = clean_response.split("\n", 1)[1]
+                        clean_response = clean_response.rsplit("```", 1)[0]
+
+                    data = json.loads(clean_response)
                     questions = data["questions"]
 
                     if (
                         len(questions) != number
                         or any(
-                            len(q.get("options", [])) != 4
+                            not q.get("question")
+                            or len(q.get("options", [])) != 4
                             or q.get("answer") not in q.get("options", [])
-                            or not q.get("question")
                             for q in questions
                         )
                     ):
-                        st.error(
-                            "The AI generated an invalid quiz. "
-                            "Please try generating it again."
-                        )
+                        st.error("Invalid quiz generated. Please try again.")
                     else:
                         st.session_state["ai_quiz"] = questions
                         st.session_state["quiz_topic"] = topic
@@ -274,11 +276,11 @@ if st.button("Generate Quiz"):
                         st.rerun()
 
                 except Exception as e:
-                    st.error("Could not generate the quiz.")
-                    st.caption(f"Details: {e}")
+                    st.error(f"Could not generate the quiz: {e}")
 
-questions = st.session_state.get("ai_quiz", [])
-if questions:
+    questions = st.session_state.get("ai_quiz", [])
+
+    if questions:
         st.divider()
         st.subheader(
             f"📚 Quiz: {st.session_state['quiz_topic']}"
@@ -305,15 +307,12 @@ if questions:
 
         if submitted:
             if any(answer is None for answer in answers):
-                st.warning(
-                    "Please answer every question before submitting."
-                )
+                st.warning("Please answer every question.")
             else:
                 score = sum(
                     answers[i] == questions[i]["answer"]
                     for i in range(len(questions))
                 )
-
                 st.session_state["quiz_score"] = score
 
         if "quiz_score" in st.session_state:
@@ -331,7 +330,7 @@ if questions:
                     st.write(f"**Question {i + 1}:** {q['question']}")
                     st.write(f"Correct answer: {q['answer']}")
 
-            if st.button("Try Another Quiz"):
+            if st.button("Try Another Quiz", key="try_another_quiz"):
                 st.session_state.pop("ai_quiz", None)
                 st.session_state.pop("quiz_topic", None)
                 st.session_state.pop("quiz_score", None)
@@ -342,6 +341,7 @@ if questions:
                     )
 
                 st.rerun()
+
 elif menu == "Learning Weakness Detector":
 
     st.title("🧠 AI Learning Weakness Detector")
