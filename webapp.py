@@ -391,11 +391,20 @@ elif menu == "AI Flashcards":
         flashcards = st.session_state["flashcards"]
         index = st.session_state["flashcard_index"]
 
+       
         if flashcards:
+
+            import random
+
+            if st.button("🔀 Shuffle Flashcards", key="shuffle_flashcards"):
+                random.shuffle(st.session_state["flashcards"])
+                st.session_state["flashcard_index"] = 0
+                st.rerun()
 
             st.subheader(
                 f"Flashcard {index + 1} of {len(flashcards)}"
             )
+
 
             st.info(flashcards[index]["question"])
 
