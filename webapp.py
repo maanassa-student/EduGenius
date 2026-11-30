@@ -180,23 +180,10 @@ elif menu == "Generate Short Notes":
         else:
             st.warning("Please enter a topic first.")
 
-  elif topic == "Artificial Intelligence":
-            st.write("""   
-            **Short Notes: Artificial Intelligence**
-            - AI enables machines to perform intelligent tasks.
-            - AI is used in healthcare, education, and transportation.
-            - Machine learning is a branch of AI.
-            """)
-
-        else:
-            st.write("""
-            **Short Notes: Computer**
-            - A computer is an electronic device that processes data.
-            - It accepts input, processes data, and produces output.
-            - Computers are used in education, business, and science.
-            """)
-
 elif menu == "Practice Quiz":
+    import json
+
+    st.subheader("🧠 AI-Generated Practice Quiz")
     import json
 
     st.subheader("🧠 AI-Generated Practice Quiz")
