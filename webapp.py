@@ -569,21 +569,26 @@ elif menu == "Learning Weakness Detector":
                     "Try a more challenging quiz to continue learning."
                 )
                 
- 
+
 elif menu == "Tamil + English AI Tutor":
-               st.header("🗣️ Tamil + English AI Tutor")
-               st.write("Learn difficult topics with simple explanations and examples.")
 
-topic = st.text_input("Enter the topic you want to learn:")
+    st.header("🗣️ Tamil + English AI Tutor")
+    st.write("Learn difficult topics with simple explanations and examples.")
 
-language = st.selectbox(
+    topic = st.text_input("Enter the topic you want to learn:")
+
+    language = st.selectbox(
         "Choose your language:",
-        ["English", "Tamil", "Both Tamil and English"]
+        ["English", "Tamil", "Both Tamil and English"],
+        key="tutor_language"
     )
 
-if st.button("Teach Me", key="tutor_button"):
+    if st.button("Teach Me", key="tutor_button"):
+
         if topic.strip():
+
             with st.spinner("Preparing your lesson..."):
+
                 prompt = f"""
                 You are a friendly student tutor.
                 Teach the topic: {topic}
@@ -593,26 +598,24 @@ if st.button("Teach Me", key="tutor_button"):
                 Explain in simple words.
                 Give a clear definition, important points,
                 and two easy examples.
+
                 If Tamil is selected, explain in Tamil.
                 If English is selected, explain in English.
                 If both are selected, explain in both languages.
                 """
 
                 try:
-                    response = ollama.chat(
-                        model="llama3.2",
-                        messages=[
-                            {"role": "user", "content": prompt}
-                        ]
-                    )
+                    response = ask_gemini(prompt)
 
                     st.subheader("📚 Your Lesson")
-                    st.write(response["message"]["content"])
+                    st.write(response)
 
                 except Exception as e:
                     st.error(f"AI Tutor error: {e}")
+
         else:
             st.warning("Please enter a topic first.")
+
 
 elif menu == "Image-Based Learning":
     st.header("📸 Image-Based Learning")
