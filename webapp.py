@@ -274,6 +274,8 @@ elif menu == "Practice Quiz":
                     else:
                         st.session_state["ai_quiz"] = questions
                         st.session_state["quiz_topic"] = topic
+                        st.session_state["generated_quiz_subject"] = subject
+                        st.session_state["quiz_recorded"] = False
                         st.session_state.pop("quiz_score", None)
                         st.rerun()
 
@@ -315,7 +317,20 @@ elif menu == "Practice Quiz":
                     answers[i] == questions[i]["answer"]
                     for i in range(len(questions))
                 )
-                st.session_state["quiz_score"] = score
+                                st.session_state["quiz_score"] = score
+
+                if not st.session_state.get("quiz_recorded", False):
+                    percentage = score / len(questions) * 100
+
+                    st.session_state["quiz_history"].append({
+                        "Subject": st.session_state["generated_quiz_subject"],
+                        "Topic": st.session_state["quiz_topic"],
+                        "Score": score,
+                        "Total": len(questions),
+                        "Percentage": round(percentage, 2)
+                    })
+
+                    st.session_state["quiz_recorded"] = True
 
         if "quiz_score" in st.session_state:
             score = st.session_state["quiz_score"]
