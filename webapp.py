@@ -187,7 +187,8 @@ elif menu == "Practice Quiz":
 
     st.subheader("🧠 AI-Generated Practice Quiz")
     st.write("Enter a topic and let AI create your quiz!")
-
+    if "quiz_history" not in st.session_state:
+        st.session_state["quiz_history"] = []
     subject = st.selectbox(
         "📚 Choose a subject",
         [
