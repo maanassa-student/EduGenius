@@ -664,5 +664,12 @@ elif menu == "Image-Based Learning":
 
                 except Exception as e:
                     st.error(f"Unable to explain the image: {e}")
+elif menu == "AI Learning Progress Tracker":
+
+    st.subheader("📊 AI Learning Progress Tracker")
+
+    st.write("Track your learning progress and quiz performance!")
+
+    st.info("Your learning progress will appear here.")
 
                    
