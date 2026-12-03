@@ -82,8 +82,9 @@ st.divider()
 
 menu = st.sidebar.selectbox(
     "Choose a feature",
-    ["Home", "Ask a Question", "Generate Short Notes", "Practice Quiz","AI Flashcards","Learning Weakness Detector","Tamil + English AI Tutor","Image-Based Learning"
+    ["Home", "Ask a Question", "Generate Short Notes", "Practice Quiz","AI Flashcards","Learning Weakness Detector","Tamil + English AI Tutor","Image-Based Learning","AI Learning Progress Tracker"
     ]
+    
 )
 if "selected_feature" in st.session_state:
     st.session_state["feature_menu"] = st.session_state.pop(
